@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Encuesta — Base de Datos de Conocimiento DTCP</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#F4F6FA;min-height:100vh;}
+    nav{background:#0D2D5E;color:#fff;padding:0 20px;display:flex;align-items:center;
+        justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;
+        box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+    .nav-brand{display:flex;align-items:center;gap:10px;}
+    .nav-icon{background:#1A7A8A;border-radius:8px;width:32px;height:32px;
+              display:flex;align-items:center;justify-content:center;font-size:16px;}
+    .nav-title{font-weight:800;font-size:15px;}
+    .nav-sub{font-size:10px;opacity:.75;}
+    .nav-btns{display:flex;gap:6px;}
+    .nav-btn{padding:6px 14px;border-radius:20px;border:none;color:#fff;
+             font-weight:600;font-size:12px;cursor:pointer;background:rgba(255,255,255,0.15);}
+    .nav-btn.active{background:#1A7A8A;}
+    .container{max-width:720px;margin:0 auto;padding:20px 16px 40px;}
+    .hero{background:linear-gradient(135deg,#0D2D5E 0%,#1A7A8A 100%);border-radius:16px;
+          padding:24px 20px;color:#fff;margin-bottom:16px;text-align:center;}
+    .hero h1{font-size:20px;font-weight:900;margin-bottom:4px;}
+    .hero h2{font-size:15px;font-weight:400;opacity:.9;margin-bottom:6px;}
+    .hero p{font-size:12px;opacity:.8;margin-bottom:10px;}
+    .badges{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+    .badge{background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-size:12px;}
+    .wa-banner{background:#25D366;border-radius:12px;padding:12px 16px;
+               display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+    .wa-title{color:#fff;font-weight:700;font-size:14px;}
+    .wa-sub{color:rgba(255,255,255,0.85);font-size:12px;}
+    .wa-btn{background:#fff;color:#25D366;padding:8px 16px;border-radius:20px;
+            font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;}
+    .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;
+          box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+    .section-header{display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                    border-bottom:2px solid #F4F6FA;margin-bottom:14px;}
+    .section-header h2{color:#0D2D5E;font-size:15px;font-weight:800;}
+    .question{margin-bottom:18px;}
+    .q-label{display:block;font-weight:600;color:#1A1A2E;font-size:14px;margin-bottom:6px;}
+    .q-label.error{color:#E74C3C;}
+    .req{color:#E74C3C;}
+    .err-msg{color:#E74C3C;font-size:11px;margin-top:4px;display:none;}
+    .err-msg.show{display:block;}
+    .likert-group,.radio-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+    .likert-btn,.radio-btn{padding:6px 12px;border-radius:20px;border:2px solid #ccc;
+                           background:#fff;color:#1A1A2E;font-size:13px;cursor:pointer;
+                           transition:all .15s;font-family:inherit;}
+    .radio-btn{padding:7px 16px;font-size:14px;border-color:#CBD5E1;}
+    .radio-btn.sel{background:#0D2D5E;border-color:#0D2D5E;color:#fff;font-weight:700;}
+    .stars{display:flex;gap:6px;margin-top:8px;align-items:center;}
+    .star{font-size:36px;cursor:pointer;color:#D1D5DB;transition:color .1s;}
+    .star.lit{color:#F0A500;}
+    .star-val{font-weight:700;color:#0D2D5E;margin-left:8px;}
+    select{width:100%;padding:8px 12px;border-radius:8px;border:2px solid #CBD5E1;
+           font-size:14px;color:#1A1A2E;margin-top:6px;background:#fff;font-family:inherit;}
+    select.error{border-color:#E74C3C;}
+    textarea{width:100%;padding:10px 12px;border-radius:8px;border:2px solid #CBD5E1;
+             font-size:13px;color:#1A1A2E;margin-top:6px;resize:vertical;
+             font-family:inherit;}
+    .err-banner{background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;
+                padding:10px 14px;margin-bottom:14px;color:#E74C3C;font-size:13px;display:none;}
+    .err-banner.show{display:block;}
+    .submit-btn{width:100%;padding:14px 0;
+                background:linear-gradient(135deg,#0D2D5E 0%,#1A7A8A 100%);
+                color:#fff;border:none;border-radius:12px;font-weight:800;
+                font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(13,45,94,0.3);}
+    .submit-btn:hover{opacity:.9;}
+    .footer-note{text-align:center;color:#6B7280;font-size:11px;margin-top:8px;}
+    /* Thanks */
+    #view-thanks{display:none;text-align:center;padding:60px 20px;background:#fff;
+                 border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+    .thanks-icon{font-size:64px;}
+    .thanks-title{color:#27AE60;margin:16px 0 8px;font-size:22px;}
+    .thanks-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
+    .thanks-btn{padding:10px 24px;border:none;border-radius:20px;font-weight:700;
+                font-size:14px;cursor:pointer;color:#fff;}
+    /* Dashboard */
+    #view-dashboard{display:none;}
+    .dash-title{color:#0D2D5E;font-size:20px;margin-bottom:4px;}
+    .dash-sub{color:#6B7280;font-size:13px;margin-bottom:16px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+    .kpi-card{border-radius:12px;padding:16px;color:#fff;text-align:center;}
+    .kpi-icon{font-size:28px;}
+    .kpi-val{font-size:26px;font-weight:900;margin-top:4px;}
+    .kpi-label{font-size:11px;opacity:.9;margin-top:2px;}
+    .kpi-sub{font-size:10px;opacity:.75;margin-top:4px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+    .dash-card{background:#fff;border-radius:12px;padding:16px;
+               box-shadow:0 2px 8px rgba(0,0,0,0.07);}
+    .dash-card h3{color:#0D2D5E;font-size:14px;margin-bottom:12px;}
+    .stat-row{margin-bottom:8px;}
+    .stat-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;}
+    .stat-pct{color:#27AE60;font-weight:700;}
+    .stat-bar-bg{display:flex;border-radius:6px;overflow:hidden;height:14px;}
+    .bar-yes{background:#27AE60;}
+    .bar-neu{background:#F0A500;}
+    .bar-no{background:#E74C3C;}
+    .reto-row{display:flex;justify-content:space-between;align-items:center;
+              padding:5px 0;border-bottom:1px solid #F1F5F9;}
+    .reto-label{font-size:12px;color:#1A1A2E;flex:1;}
+    .reto-count{background:#E67E22;color:#fff;border-radius:20px;
+                padding:1px 10px;font-size:12px;font-weight:700;margin-left:8px;}
+    .area-row{margin-bottom:6px;}
+    .area-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;}
+    .area-bar-bg{height:8px;border-radius:4px;background:#E5E7EB;overflow:hidden;}
+    .area-bar-fill{height:100%;background:#1A7A8A;border-radius:4px;}
+    .comment-item{padding:8px 12px;background:#F4F6FA;border-radius:8px;
+                  margin-bottom:8px;border-left:3px solid #1A7A8A;}
+    .comment-area{font-size:11px;font-weight:700;color:#1A7A8A;}
+    .comment-text{font-size:12px;color:#1A1A2E;}
+    .donut-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;}
+    .stars-avg{font-size:32px;color:#F0A500;letter-spacing:-2px;}
+    .stars-num{font-weight:900;font-size:22px;color:#0D2D5E;}
+    .no-data{text-align:center;padding:60px;color:#6B7280;}
+    @media(max-width:600px){
+      .kpi-grid{grid-template-columns:repeat(2,1fr);}
+      .grid2{grid-template-columns:1fr;}
+      .likert-btn{font-size:11px;padding:5px 8px;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon">📚</div>
+    <div>
+      <div class="nav-title">KnowledgeDB — DTYCP</div>
+      <div class="nav-sub">Base de Datos de Conocimiento · Trámite y Control de Personal</div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn active" id="btn-form" onclick="showView('form')">📝 Encuesta</button>
+    <button class="nav-btn" id="btn-dashboard" onclick="showView('dashboard')">📊 Dashboard <span id="resp-count" style="display:none;background:#F0A500;color:#0D2D5E;border-radius:10px;padding:0 6px;margin-left:4px;"></span></button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- FORM VIEW -->
+  <div id="view-form">
+    <div class="hero">
+      <div style="font-size:36px;margin-bottom:8px">📚</div>
+      <h1>Evaluación del Sistema de Conocimiento</h1>
+      <h2>Base de Datos de Conocimiento — Depto. de Trámite y Control de Personal · DADP / SEIEM</h2>
+      <p>Repositorio de normatividad con buscador inteligente tipo biblioteca digital</p>
+      <div class="badges">
+        <span class="badge">⏱️ ~2 min</span>
+  
+        <span class="badge">📊 Datos en tiempo real</span>
+      </div>
+    </div>
+
+    <div class="wa-banner">
+      <span style="font-size:24px">📲</span>
+      <div style="flex:1">
+        <div class="wa-title">Comparte esta encuesta por WhatsApp</div>
+        <div class="wa-sub">Envía el mensaje preconfigurado a tus colegas</div>
+      </div>
+      <a id="wa-link" href="#" target="_blank" class="wa-btn">Compartir →</a>
+    </div>
+
+    <div class="err-banner" id="err-banner">⚠️ Por favor responde todas las preguntas obligatorias antes de continuar.</div>
+
+    <!-- SECCIÓN 1 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">📋</span><h2>Datos Generales</h2></div>
+      <div class="question">
+        <label class="q-label" id="lbl-area">Área / Departamento / Región <span class="req">*</span></label>
+        <select id="area" onchange="setVal('area',this.value)">
+          <option value="">— Selecciona tu área —</option>
+          
+           <option>Área de Autorización de Movimientos de Personal</option>
+          <option>Área de Contratos Laborales</option>
+          <option>Área de Validación de Movimientos</option>
+              <option>Área de Atención y Analisis SINAP-EFUP</option>
+          <option>Área STAFF</option>
+          <option>Enlace SIRI Declaranet</option>
+                    <option>Área Administrativa / DADP</option>
+          <option>DIT / Informática</option>
+          <option>Otra área</option>
+        </select>
+        <div class="err-msg" id="err-area">Este campo es requerido</div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">📚</span><h2>Contenido de la Capacitación</h2></div>
+      <div id="likert-claridad" class="question"></div>
+      <div id="likert-aplicabilidad" class="question"></div>
+      <div id="likert-materiales" class="question"></div>
+    </div>
+
+    <!-- SECCIÓN 3 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">🏢</span><h2>Logística y Organización</h2></div>
+      <div id="likert-convocatoria" class="question"></div>
+      <div id="likert-espacio" class="question"></div>
+      <div id="likert-tecnologia" class="question"></div>
+    </div>
+
+    <!-- SECCIÓN 4 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">💻</span><h2>Evaluación del Sistema de Conocimiento</h2></div>
+      <div id="likert-velocidad" class="question"></div>
+      <div id="likert-facilidad" class="question"></div>
+      <div id="likert-claves" class="question"></div>
+    </div>
+
+    <!-- SECCIÓN 5 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">⭐</span><h2>Valoración General</h2></div>
+      <div id="radio-experiencia" class="question"></div>
+      <div class="question">
+        <label class="q-label" id="lbl-puntuacion">Puntuación numérica del sistema (1 = Muy bajo, 5 = Excelente) <span class="req">*</span></label>
+        <div class="stars" id="stars-wrap">
+          <span class="star" onclick="setStar(1)">★</span>
+          <span class="star" onclick="setStar(2)">★</span>
+          <span class="star" onclick="setStar(3)">★</span>
+          <span class="star" onclick="setStar(4)">★</span>
+          <span class="star" onclick="setStar(5)">★</span>
+          <span class="star-val" id="star-val" style="display:none"></span>
+        </div>
+        <div class="err-msg" id="err-puntuacion">Este campo es requerido</div>
+      </div>
+      <div id="radio-recomendacion" class="question"></div>
+    </div>
+
+    <!-- SECCIÓN 6 -->
+    <div class="card">
+      <div class="section-header"><span style="font-size:20px">💬</span><h2>Retroalimentación</h2></div>
+      <div id="radio-reto" class="question"></div>
+      <div class="question">
+        <label class="q-label">Comentarios adicionales, sugerencias de normatividad faltante o mejoras al buscador</label>
+        <textarea id="comentarios" rows="3" placeholder="Escribe aquí tus comentarios o sugerencias..." oninput="setVal('comentarios',this.value)"></textarea>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm()">✅ Enviar Evaluación</button>
+    <p class="footer-note">Tus respuestas son anónimas y contribuyen a mejorar la Base de Datos de Conocimiento del DTCP — DADP / SEIEM.</p>
+  </div>
+
+  <!-- THANKS VIEW -->
+  <div id="view-thanks">
+    <div class="thanks-icon">✅</div>
+    <h2 class="thanks-title">¡Gracias por tu respuesta!</h2>
+    <p style="color:#6B7280">Tu evaluación ha sido registrada. Total de respuestas: <strong id="thanks-count">0</strong></p>
+    <div class="thanks-btns">
+      <button class="thanks-btn" style="background:#0D2D5E" onclick="showView('form')">📝 Nueva respuesta</button>
+      <button class="thanks-btn" style="background:#1A7A8A" onclick="showView('dashboard')">📊 Ver Dashboard</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="view-dashboard">
+    <h2 class="dash-title">📊 Reporte de Evaluación — Base de Datos de Conocimiento DTYCP</h2>
+    <p class="dash-sub" id="dash-sub">0 respuesta(s) registradas en esta sesión</p>
+    <div id="dash-content"></div>
+  </div>
+
+</div>
+
+<script>
+// ---- STATE ----
+const answers = {};
+const responses = [];
+
+const LIKERT = ["Muy de acuerdo","De acuerdo","Neutral","En desacuerdo","Muy en desacuerdo"];
+const LIKERT_COLORS = ["#27AE60","#5CB85C","#F0A500","#E67E22","#E74C3C"];
+
+const LIKERT_QUESTIONS = {
+  claridad:      "La capacitación sobre el uso y carga de documentos a traves la interfaz del sistema fue práctica",
+  aplicabilidad: "El sistema me permite ordenar y organizar mis documentos normativos facilmente ",
+  materiales:    "El uso del sistema es complicado y engorroso",
+  convocatoria:  "La persona que me capacito escucho mis expectativas del sistema y las atendio oportunamente",
+  espacio:       "El espacio físico (sala) fue adecuado para la sesión",
+  tecnologia:    "Los recursos tecnológicos disponibles funcionaron correctamente",
+  velocidad:     "El buscador inteligente encontró la normatividad que necesitaba con rapidez",
+  facilidad:     "La plataforma es fácil de usar, intuitiva y funciona como una biblioteca digital",
+  claves:        "Fue dificil ubicar los documentos normativos que cargue al sistema",
+};
+
+const RADIO_QUESTIONS = {
+  experiencia:   { label:"¿Cómo calificarías tu experiencia general con la Base de Datos de Conocimiento DTCP?", opts:["Excelente","Buena","Regular","Mala"] },
+  recomendacion: { label:"¿Recomendarías el uso de esta base de datos de conocimiento a tus colegas del departamento?", opts:["Sí","Tal vez","No"] },
+  reto:          { label:"¿Qué aspecto del sistema consideras que requiere mejora prioritaria?", opts:["Ampliar el catálogo de normatividad disponible","Mejorar la precisión del buscador inteligente","Facilitar la navegación y organización por categorías","Agregar más documentos de USICAMM","No identifiqué áreas de mejora"] },
+};
+
+// ---- BUILD FORM ----
+function buildLikert(id) {
+  const label = LIKERT_QUESTIONS[id];
+  const wrap = document.getElementById('likert-'+id);
+  wrap.innerHTML = `
+    <label class="q-label" id="lbl-${id}">${label} <span class="req">*</span></label>
+    <div class="likert-group" id="lg-${id}">
+      ${LIKERT.map((opt,i)=>`<button class="likert-btn" id="lb-${id}-${i}"
+        style="border-color:${LIKERT_COLORS[i]}"
+        onclick="selectLikert('${id}',${i},'${opt}')">${opt}</button>`).join('')}
+    </div>
+    <div class="err-msg" id="err-${id}">Este campo es requerido</div>`;
+}
+
+function buildRadio(id) {
+  const {label, opts} = RADIO_QUESTIONS[id];
+  const wrap = document.getElementById('radio-'+id);
+  wrap.innerHTML = `
+    <label class="q-label" id="lbl-${id}">${label} <span class="req">*</span></label>
+    <div class="radio-group" id="rg-${id}">
+      ${opts.map((opt,i)=>`<button class="radio-btn" id="rb-${id}-${i}"
+        onclick="selectRadio('${id}',${i},'${opt}')">${opt}</button>`).join('')}
+    </div>
+    <div class="err-msg" id="err-${id}">Este campo es requerido</div>`;
+}
+
+Object.keys(LIKERT_QUESTIONS).forEach(buildLikert);
+Object.keys(RADIO_QUESTIONS).forEach(buildRadio);
+
+// ---- INTERACTIONS ----
+function setVal(id, val) { answers[id] = val; clearErr(id); }
+
+function selectLikert(id, idx, val) {
+  answers[id] = val;
+  clearErr(id);
+  LIKERT.forEach((_,i) => {
+    const btn = document.getElementById(`lb-${id}-${i}`);
+    if(i===idx){ btn.style.background=LIKERT_COLORS[i]; btn.style.color='#fff'; btn.style.fontWeight='700'; }
+    else { btn.style.background='#fff'; btn.style.color='#1A1A2E'; btn.style.fontWeight='400'; }
+  });
+}
+
+function selectRadio(id, idx, val) {
+  answers[id] = val;
+  clearErr(id);
+  const opts = RADIO_QUESTIONS[id].opts;
+  opts.forEach((_,i) => {
+    const btn = document.getElementById(`rb-${id}-${i}`);
+    btn.classList.toggle('sel', i===idx);
+  });
+}
+
+let starVal = 0;
+function setStar(n) {
+  starVal = n;
+  answers['puntuacion'] = n;
+  clearErr('puntuacion');
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<n));
+  const sv = document.getElementById('star-val');
+  sv.style.display='inline'; sv.textContent=n+' / 5';
+}
+
+function clearErr(id) {
+  const e = document.getElementById('err-'+id);
+  if(e) e.classList.remove('show');
+  const l = document.getElementById('lbl-'+id);
+  if(l) l.classList.remove('error');
+  const s = document.getElementById(id);
+  if(s && s.tagName==='SELECT') s.classList.remove('error');
+}
+
+// ---- VALIDATE & SUBMIT ----
+const REQUIRED = ['area','claridad','aplicabilidad','materiales','convocatoria','espacio',
+                  'tecnologia','velocidad','facilidad','claves','experiencia','puntuacion',
+                  'recomendacion','reto'];
+
+function submitForm() {
+  let valid = true;
+  REQUIRED.forEach(id => {
+    if(!answers[id]) {
+      valid = false;
+      const e = document.getElementById('err-'+id);
+      if(e) e.classList.add('show');
+      const l = document.getElementById('lbl-'+id);
+      if(l) l.classList.add('error');
+      const s = document.getElementById(id);
+      if(s && s.tagName==='SELECT') s.classList.add('error');
+    }
+  });
+  if(!valid) {
+    document.getElementById('err-banner').classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  answers['comentarios'] = document.getElementById('comentarios').value;
+  answers['timestamp'] = new Date().toLocaleString('es-MX');
+  responses.push({...answers});
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  // reset form
+  document.getElementById('area').value='';
+  document.querySelectorAll('.likert-btn').forEach(b=>{b.style.background='#fff';b.style.color='#1A1A2E';b.style.fontWeight='400';});
+  document.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));
+  document.getElementById('star-val').style.display='none';
+  document.getElementById('comentarios').value='';
+  document.getElementById('err-banner').classList.remove('show');
+  starVal=0;
+  document.getElementById('thanks-count').textContent = responses.length;
+  updateRespCount();
+  showView('thanks');
+}
+
+// ---- VIEWS ----
+function showView(v) {
+  ['form','thanks','dashboard'].forEach(x=>{
+    document.getElementById('view-'+x).style.display = x===v ? 'block' : 'none';
+  });
+  document.getElementById('btn-form').classList.toggle('active', v==='form'||v==='thanks');
+  document.getElementById('btn-dashboard').classList.toggle('active', v==='dashboard');
+  if(v==='dashboard') renderDashboard();
+}
+
+function updateRespCount() {
+  const s = document.getElementById('resp-count');
+  if(responses.length>0){ s.style.display='inline'; s.textContent=responses.length; }
+  else s.style.display='none';
+}
+
+// ---- WHATSAPP ----
+const waMsg = encodeURIComponent(
+  "📚 *Encuesta — Base de Datos de Conocimiento DTYCP*\n\nHola! El Departamento de Trámite y Control de Personal te invita a evaluar nuestro sistema repositorio de normatividad con buscador inteligente tipo biblioteca digital.\n\n✅ Toma menos de 2 minutos\n📊 Tu opinión mejora el sistema\n🔍 Ayúdanos a identificar normatividad faltante\n\nCompleta la encuesta aquí 👇\n" + window.location.href
+);
+document.getElementById('wa-link').href = "https://wa.me/?text="+waMsg;
+
+// ---- DASHBOARD ----
+function pct(arr, fn) { return arr.length ? Math.round(arr.filter(fn).length/arr.length*100) : 0; }
+
+function likertPos(k) { return responses.filter(r=>r[k]==="Muy de acuerdo"||r[k]==="De acuerdo").length; }
+function likertNeu(k) { return responses.filter(r=>r[k]==="Neutral").length; }
+function likertNeg(k) { return responses.filter(r=>r[k]==="En desacuerdo"||r[k]==="Muy en desacuerdo").length; }
+
+function statBar(label, yes, neu, no, total) {
+  if(!total) return '';
+  const yp=Math.round(yes/total*100), np=Math.round(neu/total*100), nop=Math.round(no/total*100);
+  return `<div class="stat-row">
+    <div class="stat-top"><span style="font-weight:600;font-size:12px">${label}</span><span class="stat-pct">${yp}%</span></div>
+    <div class="stat-bar-bg">
+      <div class="bar-yes" style="width:${yp}%"></div>
+      <div class="bar-neu" style="width:${np}%"></div>
+      <div class="bar-no" style="width:${nop}%"></div>
+    </div></div>`;
+}
+
+function donut(pct, color) {
+  const r=36,cx=45,cy=45,circ=2*Math.PI*r,offset=circ*(1-pct/100);
+  return `<svg width="90" height="90" viewBox="0 0 90 90">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="10"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+      transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${color}">${pct}%</text>
+  </svg>`;
+}
+
+function renderDashboard() {
+  const n = responses.length;
+  document.getElementById('dash-sub').textContent = n + ' respuesta(s) registradas en esta sesión';
+  const dc = document.getElementById('dash-content');
+  if(!n) { dc.innerHTML='<div class="no-data"><div style="font-size:48px">📊</div><p style="margin-top:12px">Aún no hay respuestas. Comparte la encuesta para comenzar a ver estadísticas.</p></div>'; return; }
+
+  const satisfaccion = Math.round(
+    ['claridad','aplicabilidad','materiales','convocatoria','espacio','tecnologia','velocidad','facilidad','claves']
+    .reduce((s,k)=>s+likertPos(k),0)/(9*n)*100);
+  const recomSi = pct(responses,r=>r.recomendacion==="Sí");
+  const expExc = pct(responses,r=>r.experiencia==="Excelente"||r.experiencia==="Buena");
+  const avgS = (responses.reduce((s,r)=>s+(r.puntuacion||0),0)/n).toFixed(1);
+
+  const areaCounts={}, retoCounts={};
+  responses.forEach(r=>{ if(r.area) areaCounts[r.area]=(areaCounts[r.area]||0)+1; });
+  responses.forEach(r=>{ if(r.reto) retoCounts[r.reto]=(retoCounts[r.reto]||0)+1; });
+
+  const stars = '★'.repeat(Math.round(avgS))+'☆'.repeat(5-Math.round(avgS));
+
+  const areaRows = Object.entries(areaCounts).sort((a,b)=>b[1]-a[1])
+    .map(([k,v])=>`<div class="area-row">
+      <div class="area-top"><span>${k}</span><span style="font-weight:700;color:#0D2D5E">${v}</span></div>
+      <div class="area-bar-bg"><div class="area-bar-fill" style="width:${Math.round(v/n*100)}%"></div></div>
+    </div>`).join('');
+
+  const retoRows = Object.entries(retoCounts).map(([k,v])=>`
+    <div class="reto-row"><span class="reto-label">${k}</span><span class="reto-count">${v}</span></div>`).join('') || '<p style="color:#6B7280;font-size:12px">Sin datos aún</p>';
+
+  const comments = responses.filter(r=>r.comentarios).map(r=>`
+    <div class="comment-item">
+      <span class="comment-area">${r.area||'Anónimo'} · </span>
+      <span class="comment-text">${r.comentarios}</span>
+    </div>`).join('');
+
+  dc.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card" style="background:#0D2D5E"><div class="kpi-icon">👥</div><div class="kpi-val">${n}</div><div class="kpi-label">Participantes</div><div class="kpi-sub">respuestas totales</div></div>
+      <div class="kpi-card" style="background:#1A7A8A"><div class="kpi-icon">😊</div><div class="kpi-val">${satisfaccion}%</div><div class="kpi-label">Satisfacción General</div><div class="kpi-sub">Excelente / Buena</div></div>
+      <div class="kpi-card" style="background:#27AE60"><div class="kpi-icon">👍</div><div class="kpi-val">${recomSi}%</div><div class="kpi-label">Recomendación</div><div class="kpi-sub">${responses.filter(r=>r.recomendacion==="Sí").length} Sí · ${responses.filter(r=>r.recomendacion==="Tal vez").length} Tal vez</div></div>
+      <div class="kpi-card" style="background:#7C3AED"><div class="kpi-icon">⭐</div><div class="kpi-val">${expExc}%</div><div class="kpi-label">Experiencia General</div><div class="kpi-sub">Excelente / Buena</div></div>
+    </div>
+    <div class="grid2">
+      <div class="dash-card"><h3>📚 Contenido de la Capacitación</h3>
+        ${statBar('Claridad de temas',likertPos('claridad'),likertNeu('claridad'),likertNeg('claridad'),n)}
+        ${statBar('Aplicabilidad diaria',likertPos('aplicabilidad'),likertNeu('aplicabilidad'),likertNeg('aplicabilidad'),n)}
+        ${statBar('Materiales de apoyo',likertPos('materiales'),likertNeu('materiales'),likertNeg('materiales'),n)}
+      </div>
+      <div class="dash-card"><h3>🏢 Logística y Organización</h3>
+        ${statBar('Convocatoria y comunicación',likertPos('convocatoria'),likertNeu('convocatoria'),likertNeg('convocatoria'),n)}
+        ${statBar('Espacio (físico/virtual)',likertPos('espacio'),likertNeu('espacio'),likertNeg('espacio'),n)}
+        ${statBar('Recursos tecnológicos',likertPos('tecnologia'),likertNeu('tecnologia'),likertNeg('tecnologia'),n)}
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="dash-card"><h3>💻 Sistema de Conocimiento DTCP</h3>
+        ${statBar('Velocidad del buscador',likertPos('velocidad'),likertNeu('velocidad'),likertNeg('velocidad'),n)}
+        ${statBar('Facilidad de uso',likertPos('facilidad'),likertNeu('facilidad'),likertNeg('facilidad'),n)}
+        ${statBar('Normatividad actualizada',likertPos('claves'),likertNeu('claves'),likertNeg('claves'),n)}
+      </div>
+      <div class="dash-card">
+        <div class="donut-wrap">
+          <div style="text-align:center">${donut(recomSi,'#1A7A8A')}<div style="font-size:11px;color:#6B7280;margin-top:4px">Recomendación</div></div>
+          <div style="text-align:center"><div class="stars-avg">${stars}</div><div class="stars-num">${avgS} / 5</div><div style="font-size:11px;color:#6B7280">Promedio estrellas</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="dash-card"><h3>⚠️ Áreas de Mejora</h3>${retoRows}</div>
+      <div class="dash-card"><h3>🏫 Participantes por Área</h3>${areaRows}</div>
+    </div>
+    ${comments ? `<div class="dash-card" style="margin-top:12px"><h3>💬 Comentarios Abiertos</h3>${comments}</div>` : ''}`;
+}
+
+// Init
+showView('form');
+</script>
+</body>
+</html>
